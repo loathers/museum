@@ -1,10 +1,6 @@
 {
   "include": [".react-router/types/**/*", "**/*.ts", "**/*.tsx"],
   "compilerOptions": {
-    "allowJs": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "isolatedModules": true,
     "jsx": "react-jsx",
     "lib": ["DOM", "DOM.Iterable", "ES2024"],
     "module": "ESNext",
@@ -13,11 +9,10 @@
     "paths": {
       "~/*": ["./app/*"]
     },
-    "resolveJsonModule": true,
     "rootDirs": [".", "./.react-router/types"],
     "skipLibCheck": true,
-    "strict": true,
-    "target": "ES2019",
-    "types": ["@react-router/node", "vite/client"]
+    "target": "ES2024",
+    "types": ["@react-router/node", "vite/client"],
+    "verbatimModuleSyntax": true
   }
 }
