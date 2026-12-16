@@ -1,6 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
-import { Kysely, Migrator, PostgresDialect } from "kysely";
+import { Kysely, PostgresDialect } from "kysely";
+import { Migrator } from "kysely/migration";
 import { afterAll, beforeAll } from "vitest";
 
 import type { Database } from "~/db.types";
@@ -20,6 +21,7 @@ const db = new Kysely<Database>({
     pool: {
       connect: async () => client as never,
       end: () => pglite.close(),
+      options: {},
     },
   }),
 });

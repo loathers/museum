@@ -163,8 +163,8 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
   };
 };
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => [
-  { title: `Museum :: ${data?.player.name}` },
+export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
+  { title: `Museum :: ${loaderData?.player.name}` },
 ];
 
 export default function Player() {

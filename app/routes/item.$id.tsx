@@ -3,7 +3,7 @@ import { sql } from "kysely";
 import { LuArrowLeft, LuArrowRight, LuHouse } from "react-icons/lu";
 import { Link as RRLink, data, redirect, useLoaderData } from "react-router";
 
-import type { Route } from "./+types/api.item.$id";
+import type { Route } from "./+types/item.$id";
 import ItemDescription from "~/components/ItemDescription";
 import ItemPageRanking from "~/components/ItemPageRanking";
 import Layout from "~/components/Layout";
@@ -56,7 +56,7 @@ export const loader = async ({ params }: Route.LoaderArgs) => {
   }
 };
 
-export const meta = ({ data: { item } }: Route.MetaArgs) => [
+export const meta = ({ loaderData: { item } }: Route.MetaArgs) => [
   { title: `Museum :: ${itemToString(item)}` },
 ];
 
