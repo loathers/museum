@@ -85,3 +85,10 @@ test("plurals only lists public items", async () => {
 
   expect(items.map((i) => i.itemid)).toEqual([1, 3, 5]);
 });
+
+test("seen items survive the ETL truncating Item", async () => {
+  await sql`TRUNCATE "Item" CASCADE`.execute(db);
+
+  const seen = await db.selectFrom("ItemSeen").select("itemid").execute();
+  expect(seen).toHaveLength(4);
+});
