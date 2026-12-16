@@ -4,6 +4,7 @@ import copyFrom from "pg-copy-streams";
 import { sql } from "kysely";
 
 import { db, pool } from "../db.server";
+import { normaliseData } from "./normaliseData";
 
 const auth = Buffer.from(
   `${process.env.KOL_HTTP_USERNAME}:${process.env.KOL_HTTP_PASSWORD}`,
@@ -254,47 +255,6 @@ async function importData() {
   await importItems();
   await importPlayers();
   await importCollections();
-}
-
-async function normaliseData() {
-  const ambiguous = await db
-    .updateTable("Item")
-    .set({ ambiguous: true })
-    .from(
-      db
-        .selectFrom("Item")
-        .select(["name"])
-        .select((eb) => eb.fn.countAll().as("count"))
-        .groupBy("name")
-        .as("s"),
-    )
-    .whereRef("s.name", "=", "Item.name")
-    .where("s.count", ">", "1")
-    .executeTakeFirst();
-  console.timeLog(
-    "etl",
-    `Marked ${ambiguous?.numUpdatedRows ?? 0} items as ambiguously named`,
-  );
-
-  const seen = await db
-    .insertInto("ItemSeen")
-    .columns(["itemid", "when"])
-    .expression(
-      db
-        .selectFrom("Collection as c")
-        .leftJoin("ItemSeen as s", "s.itemid", "c.itemid")
-        .select([
-          "c.itemid",
-          sql`CURRENT_DATE`.as("when"),
-        ])
-        .distinctOn("c.itemid")
-        .where("s.itemid", "is", null),
-    )
-    .executeTakeFirst();
-  console.timeLog(
-    "etl",
-    `Marked ${seen?.numInsertedOrUpdatedRows ?? 0} items seen for the first time`,
-  );
 }
 
 async function pickDailyRandomCollections() {
