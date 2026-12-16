@@ -4308,7 +4308,6 @@ __metadata:
     "@biomejs/biome": "npm:2.6.11"
     "@chakra-ui/react": "npm:^3.30.0"
     "@electric-sql/pglite": "npm:^0.6.3"
-    "@emotion/cache": "npm:^11.14.0"
     "@emotion/react": "npm:^11.14.0"
     "@react-router/dev": "npm:^8.5.5"
     "@react-router/fs-routes": "npm:^8.5.5"

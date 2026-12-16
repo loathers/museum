@@ -16,7 +16,6 @@
   "type": "module",
   "dependencies": {
     "@chakra-ui/react": "^3.30.0",
-    "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@react-router/fs-routes": "^8.5.5",
     "@react-router/node": "^8.5.5",
