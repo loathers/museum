@@ -1154,12 +1154,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:^25.0.3":
-  version: 25.9.13
-  resolution: "@types/node@npm:25.9.13"
+"@types/node@npm:^24":
+  version: 24.19.5
+  resolution: "@types/node@npm:24.19.5"
   dependencies:
     undici-types: "npm:>=7.24.0 <7.24.7"
-  checksum: 10c0/a87a63d8edf3575f6a9f969e571b46f525c26a98fa37550da8072b1657bee4f9e05a006d6f5d416fbc22787aabba3b28a69b0f3bcabd9f14722c8be383d04ea5
+  checksum: 10c0/3f58465bcb7d413f0d1677a1d32b42a786e4649d02f0aeea185ba99b7cdfa881c1f491121ed05c57df1372249a26428a55d0f647fe60d6faacb394b659ce969a
   languageName: node
   linkType: hard
 
@@ -4442,7 +4442,7 @@ __metadata:
     "@react-router/fs-routes": "npm:^8.5.5"
     "@react-router/node": "npm:^8.5.5"
     "@react-router/serve": "npm:^8.5.5"
-    "@types/node": "npm:^25.0.3"
+    "@types/node": "npm:^24"
     "@types/pg": "npm:^8.16.0"
     "@types/pg-copy-streams": "npm:^1.2.5"
     "@types/react": "npm:^19.2.7"
