@@ -43,14 +43,19 @@ const HTTP_ERROR_TYPES: { [key: number]: string } = {
   500: "Internal Server Error",
 };
 
+export function selectPublicItems() {
+  return db
+    .selectFrom("Item")
+    .innerJoin("ItemSeen", "ItemSeen.itemid", "Item.itemid")
+    .where("Item.missing", "=", false);
+}
+
 export async function loadCollections(id: number, take = 999) {
   if (!id) throw new HttpError(400, "An item id must be specified");
   if (id >= 2 ** 31) throw ITEM_NOT_FOUND_ERROR;
 
   // Query 1: Get item with existence check via join
-  let item = await db
-    .selectFrom("Item")
-    .innerJoin("ItemSeen", "ItemSeen.itemid", "Item.itemid")
+  let item = await selectPublicItems()
     .select([
       "Item.name",
       "Item.description",
@@ -59,7 +64,6 @@ export async function loadCollections(id: number, take = 999) {
       "Item.ambiguous",
     ])
     .where("Item.itemid", "=", id)
-    .where("Item.missing", "=", false)
     .executeTakeFirst();
 
   if (!item) {

@@ -1,11 +1,8 @@
-import { db } from "~/db.server";
+import { selectPublicItems } from "~/utils.server";
 
 export async function loader() {
-  const items = await db
-    .selectFrom("Item")
-    .innerJoin("ItemSeen", "ItemSeen.itemid", "Item.itemid")
+  const items = await selectPublicItems()
     .select(["Item.itemid", "Item.name", "Item.plural"])
-    .where("Item.missing", "=", false)
     .orderBy("Item.itemid", "asc")
     .execute();
 

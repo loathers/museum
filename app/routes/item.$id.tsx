@@ -7,21 +7,21 @@ import { Route } from "./+types/api.item.$id";
 import ItemDescription from "~/components/ItemDescription";
 import ItemPageRanking from "~/components/ItemPageRanking";
 import Layout from "~/components/Layout";
-import { db } from "~/db.server";
 import { itemToString } from "~/utils";
-import { HttpError, type SlimItem, loadCollections } from "~/utils.server";
+import {
+  HttpError,
+  type SlimItem,
+  loadCollections,
+  selectPublicItems,
+} from "~/utils.server";
 
 export const loader = async ({ params }: Route.LoaderArgs) => {
   const { id } = params;
 
   if (id && isNaN(parseInt(id))) {
-    const found = await db
-      .selectFrom("Item")
-      // Don't let people discover the ids of unseen items by guessing names
-      .innerJoin("ItemSeen", "ItemSeen.itemid", "Item.itemid")
+    const found = await selectPublicItems()
       .select("Item.itemid")
       .where(sql`lower("Item"."name")`, "=", id.toLowerCase())
-      .where("Item.missing", "=", false)
       .executeTakeFirst();
 
     if (found) throw redirect(`/item/${found.itemid}`);
@@ -35,21 +35,15 @@ export const loader = async ({ params }: Route.LoaderArgs) => {
   try {
     const [item, prev, next] = await Promise.all([
       loadCollections(itemId),
-      db
-        .selectFrom("Item")
-        .innerJoin("ItemSeen", "ItemSeen.itemid", "Item.itemid")
+      selectPublicItems()
         .select(["Item.itemid", "Item.name", "Item.ambiguous"])
         .where("Item.itemid", "<", itemId)
-        .where("Item.missing", "=", false)
         .orderBy("Item.itemid", "desc")
         .limit(1)
         .executeTakeFirst(),
-      db
-        .selectFrom("Item")
-        .innerJoin("ItemSeen", "ItemSeen.itemid", "Item.itemid")
+      selectPublicItems()
         .select(["Item.itemid", "Item.name", "Item.ambiguous"])
         .where("Item.itemid", ">", itemId)
-        .where("Item.missing", "=", false)
         .orderBy("Item.itemid", "asc")
         .limit(1)
         .executeTakeFirst(),

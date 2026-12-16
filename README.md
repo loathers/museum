@@ -14,3 +14,5 @@ To run locally:
 4. Copy `.env.template` to `.env` and populate it with your postgres URL
 5. Run the kysely migrations: `yarn db:migrate`
 6. Start the server: `yarn dev`
+
+Run the tests with `yarn test`. They use an in-process postgres, so no database is needed.

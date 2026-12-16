@@ -1,7 +1,7 @@
 import { sql } from "kysely";
 
 import { Route } from "./+types/api.items";
-import { db } from "~/db.server";
+import { selectPublicItems } from "~/utils.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -10,11 +10,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   if (!q) return Response.json([]);
 
-  const items = await db
-    .selectFrom("Item")
-    .innerJoin("ItemSeen", "ItemSeen.itemid", "Item.itemid")
+  const items = await selectPublicItems()
     .select(["Item.name", "Item.itemid", "Item.ambiguous"])
-    .where("Item.missing", "=", false)
     .where(sql<boolean>`"Item"."name" ilike ${`%${q}%`}`)
     .orderBy("Item.name", "asc")
     .orderBy("Item.itemid", "asc")
