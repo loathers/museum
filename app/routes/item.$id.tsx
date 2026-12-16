@@ -17,8 +17,11 @@ export const loader = async ({ params }: Route.LoaderArgs) => {
   if (id && isNaN(parseInt(id))) {
     const found = await db
       .selectFrom("Item")
-      .select("itemid")
-      .where(sql`lower("name")`, "=", id.toLowerCase())
+      // Don't let people discover the ids of unseen items by guessing names
+      .innerJoin("ItemSeen", "ItemSeen.itemid", "Item.itemid")
+      .select("Item.itemid")
+      .where(sql`lower("Item"."name")`, "=", id.toLowerCase())
+      .where("Item.missing", "=", false)
       .executeTakeFirst();
 
     if (found) throw redirect(`/item/${found.itemid}`);
