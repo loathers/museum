@@ -16,11 +16,9 @@
   "type": "module",
   "dependencies": {
     "@chakra-ui/react": "^3.30.0",
-    "@chakra-ui/system": "^2.6.2",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/server": "^11.11.0",
-    "@emotion/styled": "^11.14.1",
     "@react-router/fs-routes": "^8.5.5",
     "@react-router/node": "^8.5.5",
     "downshift": "^9.0.13",
@@ -28,15 +26,12 @@
     "isbot": "^5.1.32",
     "kysely": "^0.29.9",
     "next-themes": "^0.4.6",
-    "node-fetch": "^3.3.2",
     "pg": "^8.16.3",
     "pg-copy-streams": "^7.0.0",
-    "postgres": "^3.4.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-icons": "^5.5.0",
-    "react-router": "^8.5.5",
-    "typescript": "^7.0.2"
+    "react-router": "^8.5.5"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
