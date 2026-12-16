@@ -4,16 +4,13 @@ import { useFetcher } from "react-router";
 import ItemName from "~/components/ItemName";
 import Typeahead from "~/components/Typeahead";
 import { useDebounce } from "~/hooks";
-import { itemToString } from "~/utils";
-import type { SlimItem } from "~/utils.server";
+import { itemToString, type SlimItem } from "~/utils";
 
 type Props = {
   label: string;
   onChange?: (item?: SlimItem | null) => unknown;
   loading?: boolean;
 };
-
-export const comboboxStyles = { display: "inline-block", marginLeft: "5px" };
 
 export default function ItemSelect({ label, onChange, loading }: Props) {
   const { load, ...fetcher } = useFetcher();

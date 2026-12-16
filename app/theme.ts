@@ -36,5 +36,3 @@ export const theme = createSystem(defaultConfig, {
     },
   },
 });
-
-export default theme;

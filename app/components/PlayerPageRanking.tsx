@@ -5,7 +5,7 @@ import type { Item } from "~/db.types";
 import ItemName from "./ItemName";
 import Rank from "./Rank";
 
-export type Collection = {
+type Collection = {
   quantity: number;
   rank: number;
   item: Pick<Item, "itemid" | "name" | "picture" | "ambiguous">;

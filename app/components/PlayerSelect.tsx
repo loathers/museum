@@ -11,8 +11,6 @@ type Props = {
   loading?: boolean;
 };
 
-export const comboboxStyles = { display: "inline-block", marginLeft: "5px" };
-
 const playerToString = (player: SlimPlayer | null) => player?.name ?? "";
 
 export default function ItemSelect({ label, onChange, loading }: Props) {

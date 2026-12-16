@@ -13,8 +13,6 @@ interface Props<T> {
   renderItem: (item: T) => React.ReactNode;
 }
 
-export const comboboxStyles = { display: "inline-block", marginLeft: "5px" };
-
 export default function Typeahead<T>({
   items,
   itemToString,

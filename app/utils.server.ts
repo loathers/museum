@@ -1,7 +1,5 @@
 import { db } from "./db.server";
 
-export type SlimItem = { itemid: number; name: string; ambiguous: boolean };
-
 export class HttpError {
   message: string;
   status: number;
@@ -32,7 +30,7 @@ function makeNullItem(id: number) {
   };
 }
 
-export const ITEM_NOT_FOUND_ERROR = new HttpError(404, "Item data not found");
+const ITEM_NOT_FOUND_ERROR = new HttpError(404, "Item data not found");
 
 const HTTP_ERROR_TYPES: { [key: number]: string } = {
   404: "Not Found",

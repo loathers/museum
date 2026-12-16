@@ -1,12 +1,10 @@
 import type { Route } from "../+types/root";
-import { requestIdContext } from "../context";
 
 export const loggingMiddleware: Route.MiddlewareFunction = async (
-  { request, context },
+  { request },
   next,
 ) => {
   const requestId = crypto.randomUUID();
-  context.set(requestIdContext, requestId);
 
   console.log(
     `[${requestId}] ${request.method} ${request.url} (${request.headers.get("User-Agent")})`,

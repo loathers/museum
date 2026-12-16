@@ -6,13 +6,8 @@ import { data, Link as RRLink, redirect, useLoaderData } from "react-router";
 import ItemDescription from "~/components/ItemDescription";
 import ItemPageRanking from "~/components/ItemPageRanking";
 import Layout from "~/components/Layout";
-import { isId, itemToString } from "~/utils";
-import {
-  HttpError,
-  loadCollections,
-  type SlimItem,
-  selectPublicItems,
-} from "~/utils.server";
+import { isId, itemToString, type SlimItem } from "~/utils";
+import { HttpError, loadCollections, selectPublicItems } from "~/utils.server";
 import type { Route } from "./+types/item.$id";
 
 export const loader = async ({ params }: Route.LoaderArgs) => {
