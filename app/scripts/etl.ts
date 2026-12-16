@@ -1,47 +1,38 @@
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { sql } from "kysely";
+import { type Kysely, sql } from "kysely";
 import copyFrom from "pg-copy-streams";
 
 import { db, pool } from "../db.server";
+import type { Database } from "../db.types";
+import { fetchDump, fetchDumpText } from "./fetchDump";
 import { normaliseData } from "./normaliseData";
 
-const auth = Buffer.from(
-  `${process.env.KOL_HTTP_USERNAME}:${process.env.KOL_HTTP_PASSWORD}`,
-).toString("base64");
+async function copyInto(target: string, source: Readable) {
+  const client = await pool.connect();
+  try {
+    await pipeline(source, client.query(copyFrom.from(`COPY ${target}`)));
+  } finally {
+    client.release();
+  }
+}
 
-async function importPlayers() {
-  await sql`TRUNCATE "PlayerNew"`.execute(db);
-
-  const response = await fetch(
-    `https://dev.kingdomofloathing.com/collections/player.txt`,
-    { headers: { Authorization: `Basic ${auth}` } },
-  );
-
-  const lines = (await response.text())
-    .replace(/\n\\n/g, "\n")
-    .replace(/\r/g, "")
-    .split("\n");
-
-  // Keep header, filter out rows with a NULL name (second tab-separated field)
-  const [header, ...rows] = lines;
+async function stagePlayers() {
+  const [header, ...rows] = (await fetchDumpText("player")).split("\n");
+  // Filter out rows with a NULL name (second tab-separated field)
   const text = [
     header,
     ...rows.filter((row) => row.split("\t")[1] !== "NULL"),
   ].join("\n");
 
-  const client = await pool.connect();
-  try {
-    const copyStream = client.query(
-      copyFrom.from(
-        `COPY "PlayerNew" ("playerid", "name", "clan", "description") FROM STDIN WITH (HEADER MATCH, NULL 'NULL')`,
-      ),
-    );
-    await pipeline(Readable.from(text), copyStream);
-  } finally {
-    client.release();
-  }
+  await sql`TRUNCATE "PlayerNew"`.execute(db);
+  await copyInto(
+    `"PlayerNew" ("playerid", "name", "clan", "description") FROM STDIN WITH (HEADER MATCH, NULL 'NULL')`,
+    Readable.from(text),
+  );
+}
 
+async function replacePlayers(db: Kysely<Database>) {
   const nameChanges = await db
     .insertInto("PlayerNameChange")
     .columns(["playerid", "oldname"])
@@ -60,7 +51,6 @@ async function importPlayers() {
     .executeTakeFirst();
 
   await sql`ALTER TABLE "Player" DISABLE TRIGGER ALL`.execute(db);
-  await sql`ALTER TABLE "Collection" DISABLE TRIGGER ALL`.execute(db);
   await db.deleteFrom("Player").execute();
   await db
     .insertInto("Player")
@@ -71,8 +61,6 @@ async function importPlayers() {
     )
     .execute();
   await sql`ALTER TABLE "Player" ENABLE TRIGGER ALL`.execute(db);
-  await sql`ALTER TABLE "Collection" ENABLE TRIGGER ALL`.execute(db);
-  await sql`TRUNCATE "PlayerNew"`.execute(db);
 
   const players = await db
     .selectFrom("Player")
@@ -84,41 +72,25 @@ async function importPlayers() {
   );
 }
 
-async function importItems() {
+async function stageItems() {
+  const text = await fetchDumpText("items");
+
   await sql`TRUNCATE "ItemStaging"`.execute(db);
-
-  const response = await fetch(
-    `https://dev.kingdomofloathing.com/collections/items.txt`,
-    { headers: { Authorization: `Basic ${auth}` } },
+  await copyInto(
+    `"ItemStaging" ("itemid", "name", "picture", "descid", "description", "type", "itemclass", "candiscard", "cantransfer", "quest", "gift", "smith", "cook", "cocktail", "jewelry", "hands", "multiuse", "sellvalue", "power", "quest2", "mrstore", "plural") FROM STDIN WITH (HEADER)`,
+    Readable.from(text),
   );
-
-  const text = (await response.text())
-    .replace(/\n\\n/g, "\n")
-    .replace(/\r/g, "");
-
-  const client = await pool.connect();
-  try {
-    const copyStream = client.query(
-      copyFrom.from(
-        `COPY "ItemStaging" ("itemid", "name", "picture", "descid", "description", "type", "itemclass", "candiscard", "cantransfer", "quest", "gift", "smith", "cook", "cocktail", "jewelry", "hands", "multiuse", "sellvalue", "power", "quest2", "mrstore", "plural") FROM STDIN WITH (HEADER)`,
-      ),
-    );
-    await pipeline(Readable.from(text), copyStream);
-  } finally {
-    client.release();
-  }
 
   await db
     .updateTable("ItemStaging")
     .set({ plural: null })
     .where("plural", "=", "")
     .execute();
+}
 
-  await sql`DROP INDEX IF EXISTS "Item_missing_idx"`.execute(db);
-  await sql`DROP INDEX IF EXISTS "Item_name_lower_idx"`.execute(db);
-  await sql`DROP INDEX IF EXISTS "Item_name_trgm_idx"`.execute(db);
-
-  await sql`TRUNCATE "Item" CASCADE`.execute(db);
+async function replaceItems(db: Kysely<Database>) {
+  await sql`ALTER TABLE "Item" DISABLE TRIGGER ALL`.execute(db);
+  await db.deleteFrom("Item").execute();
   await db
     .insertInto("Item")
     .expression(
@@ -153,13 +125,7 @@ async function importItems() {
     )
     .execute();
 
-  await sql`CREATE INDEX "Item_missing_idx" ON "Item" ("missing")`.execute(db);
-  await sql`CREATE INDEX "Item_name_lower_idx" ON "Item" (lower("name"))`.execute(
-    db,
-  );
-  await sql`CREATE INDEX "Item_name_trgm_idx" ON "Item" USING GIN ("name" gin_trgm_ops)`.execute(
-    db,
-  );
+  await sql`ALTER TABLE "Item" ENABLE TRIGGER ALL`.execute(db);
 
   const items = await db
     .selectFrom("Item")
@@ -168,30 +134,12 @@ async function importItems() {
   console.timeLog("etl", `Imported ${items.count} items`);
 }
 
-async function importCollections() {
+async function stageCollections() {
   await sql`TRUNCATE "UnrankedCollection"`.execute(db);
-
-  const response = await fetch(
-    `https://dev.kingdomofloathing.com/collections/collections.txt`,
-    { headers: { Authorization: `Basic ${auth}` } },
+  await copyInto(
+    `"UnrankedCollection" ("playerid", "itemid", "quantity") FROM STDIN WITH (HEADER MATCH)`,
+    await fetchDump("collections"),
   );
-
-  if (!response.body) {
-    console.error("No body");
-    return;
-  }
-
-  const client = await pool.connect();
-  try {
-    const copyStream = client.query(
-      copyFrom.from(
-        `COPY "UnrankedCollection" ("playerid", "itemid", "quantity") FROM STDIN WITH (HEADER MATCH)`,
-      ),
-    );
-    await pipeline(Readable.from(await response.text()), copyStream);
-  } finally {
-    client.release();
-  }
 
   await db.deleteFrom("UnrankedCollection").where("playerid", "=", 6).execute();
 
@@ -199,8 +147,12 @@ async function importCollections() {
     .selectFrom("UnrankedCollection")
     .select((eb) => eb.fn.countAll().as("count"))
     .executeTakeFirstOrThrow();
+  if (Number(collections.count) === 0)
+    throw new Error("collections.txt has no rows");
   console.timeLog("etl", `Imported ${collections.count} collections`);
+}
 
+async function replaceCollections(db: Kysely<Database>) {
   const unknownPlayers = await db
     .deleteFrom("UnrankedCollection")
     .where(({ not, exists, selectFrom }) =>
@@ -251,17 +203,8 @@ async function importCollections() {
     `Created ${unknownItems?.numInsertedOrUpdatedRows ?? 0} filler items because they appear in collections`,
   );
 
-  await sql`ALTER TABLE "Collection" DROP CONSTRAINT IF EXISTS "Collection_pkey"`.execute(
-    db,
-  );
-  await sql`DROP INDEX IF EXISTS "Collection_itemid_idx"`.execute(db);
-  await sql`DROP INDEX IF EXISTS "Collection_itemid_rank_idx"`.execute(db);
-  await sql`DROP INDEX IF EXISTS "Collection_playerid_idx"`.execute(db);
-  await sql`DROP INDEX IF EXISTS "Collection_rank_idx"`.execute(db);
-  console.timeLog("etl", "Dropped Collection indexes");
-
   await sql`ALTER TABLE "Collection" DISABLE TRIGGER ALL`.execute(db);
-  await sql`TRUNCATE "Collection"`.execute(db);
+  await db.deleteFrom("Collection").execute();
   await db
     .insertInto("Collection")
     .expression(
@@ -280,36 +223,12 @@ async function importCollections() {
     )
     .execute();
   await sql`ALTER TABLE "Collection" ENABLE TRIGGER ALL`.execute(db);
-  console.timeLog("etl", "Inserted ranked collections");
-
-  await sql`ALTER TABLE "Collection" ADD PRIMARY KEY ("id")`.execute(db);
-  console.timeLog("etl", "Recreated Collection primary key");
-  await sql`CREATE INDEX "Collection_itemid_idx" ON "Collection" ("itemid")`.execute(
-    db,
-  );
-  await sql`CREATE INDEX "Collection_itemid_rank_idx" ON "Collection" ("itemid", "rank")`.execute(
-    db,
-  );
-  await sql`CREATE INDEX "Collection_playerid_idx" ON "Collection" ("playerid")`.execute(
-    db,
-  );
-  await sql`CREATE INDEX "Collection_rank_idx" ON "Collection" ("rank")`.execute(
-    db,
-  );
-
-  await sql`TRUNCATE "UnrankedCollection"`.execute(db);
 
   console.timeLog("etl", "Ranked collections");
 }
 
-async function importData() {
-  await importItems();
-  await importPlayers();
-  await importCollections();
-}
-
-async function pickDailyRandomCollections() {
-  await sql`TRUNCATE "DailyCollection"`.execute(db);
+async function pickDailyRandomCollections(db: Kysely<Database>) {
+  await db.deleteFrom("DailyCollection").execute();
 
   await db
     .insertInto("DailyCollection")
@@ -356,7 +275,7 @@ async function pickDailyRandomCollections() {
   console.timeLog("etl", "Picked daily collections");
 }
 
-async function nextUpdateIn(seconds: number) {
+async function nextUpdateIn(db: Kysely<Database>, seconds: number) {
   const timestamp = Date.now() + seconds * 1000;
   await db
     .insertInto("Setting")
@@ -369,10 +288,31 @@ async function nextUpdateIn(seconds: number) {
 
 export async function handler() {
   console.time("etl");
-  await importData();
-  await normaliseData();
-  await pickDailyRandomCollections();
-  await nextUpdateIn(Number(process.env.SCHEDULE) || 86400);
+
+  await stageItems();
+  await stagePlayers();
+  await stageCollections();
+
+  // Readers keep seeing the old data until this commits. Avoid TRUNCATE and
+  // index changes in here as they would lock readers out until then.
+  await db.transaction().execute(async (trx) => {
+    await replaceItems(trx);
+    await replacePlayers(trx);
+    await replaceCollections(trx);
+    await normaliseData(trx);
+    await pickDailyRandomCollections(trx);
+    await nextUpdateIn(trx, Number(process.env.SCHEDULE) || 86400);
+  });
+  console.timeLog("etl", "Published new data");
+
+  await sql`TRUNCATE "ItemStaging", "PlayerNew", "UnrankedCollection"`.execute(
+    db,
+  );
+  // Parallel vacuum needs more shared memory than docker allows by default
+  await sql`VACUUM (ANALYZE, PARALLEL 0) "Item", "Player", "Collection"`.execute(
+    db,
+  );
+
   console.timeEnd("etl");
 }
 

@@ -35,7 +35,7 @@ beforeEach(async () => {
 });
 
 test("does not hint at unseen items that share a seen item's name", async () => {
-  await normaliseData();
+  await normaliseData(db);
 
   expect(await getAmbiguousIds()).toEqual([]);
 });
@@ -47,7 +47,7 @@ test("marks items as ambiguous as soon as both have been seen", async () => {
     .values({ playerid: 1, itemid: 2, quantity: 1, rank: 1 })
     .execute();
 
-  await normaliseData();
+  await normaliseData(db);
 
   expect(await getAmbiguousIds()).toEqual([1, 2]);
 });

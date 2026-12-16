@@ -1,8 +1,8 @@
-import { sql } from "kysely";
+import { type Kysely, sql } from "kysely";
 
-import { db } from "../db.server";
+import type { Database } from "../db.types";
 
-export async function normaliseData() {
+export async function normaliseData(db: Kysely<Database>) {
   const seen = await db
     .insertInto("ItemSeen")
     .columns(["itemid", "when"])
