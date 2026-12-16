@@ -1,9 +1,20 @@
 import type { Route } from "./+types/api.player.$id";
 import { db } from "~/db.server";
+import { isId } from "~/utils";
 import { HttpError } from "~/utils.server";
 
+const PLAYER_NOT_FOUND_ERROR = new HttpError(
+  404,
+  "Player not found with that id",
+);
+
 export async function loader({ params }: Route.LoaderArgs) {
+  if (!isId(params.id))
+    return new HttpError(400, "Invalid player ID").toRouteError();
+
   const id = Number(params.id);
+
+  if (id >= 2 ** 31) return PLAYER_NOT_FOUND_ERROR.toRouteError();
 
   const [rows, nameChanges] = await Promise.all([
     db
@@ -27,11 +38,7 @@ export async function loader({ params }: Route.LoaderArgs) {
       .execute(),
   ]);
 
-  if (rows.length === 0)
-    return Response.json(
-      new HttpError(404, "Player not found with that id").toRouteError(),
-      { status: 404 },
-    );
+  if (rows.length === 0) return PLAYER_NOT_FOUND_ERROR.toRouteError();
 
   const { playerid, name } = rows[0];
   const collections =
