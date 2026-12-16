@@ -135,7 +135,7 @@ async function replaceItems(db: Kysely<Database>) {
 }
 
 async function stageCollections() {
-  await sql`TRUNCATE "UnrankedCollection"`.execute(db);
+  await sql`TRUNCATE "UnrankedCollection" RESTART IDENTITY`.execute(db);
   await copyInto(
     `"UnrankedCollection" ("playerid", "itemid", "quantity") FROM STDIN WITH (HEADER MATCH)`,
     await fetchDump("collections"),
