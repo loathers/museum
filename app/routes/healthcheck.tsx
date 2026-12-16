@@ -1,5 +1,5 @@
 import { sql } from "kysely";
-import { type LoaderFunctionArgs } from "react-router";
+import type { LoaderFunctionArgs } from "react-router";
 
 import { db } from "~/db.server";
 

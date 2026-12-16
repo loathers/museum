@@ -1,5 +1,5 @@
 import {
-  SystemStyleObject,
+  type SystemStyleObject,
   createSystem,
   defaultConfig,
   defineRecipe,

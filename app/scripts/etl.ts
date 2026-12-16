@@ -1,5 +1,5 @@
-import { Readable } from "stream";
-import { pipeline } from "stream/promises";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import copyFrom from "pg-copy-streams";
 import { sql } from "kysely";
 

@@ -9,7 +9,7 @@ import {
   data,
 } from "react-router";
 
-import { type Route } from "./+types/root";
+import type { Route } from "./+types/root";
 import { getMaxAge } from "./db.server";
 import { loggingMiddleware } from "./middleware/logging";
 import { theme } from "./theme";

@@ -1,4 +1,4 @@
-import { Route } from "./+types/api.player.$id";
+import type { Route } from "./+types/api.player.$id";
 import { db } from "~/db.server";
 import { HttpError } from "~/utils.server";
 

@@ -49,7 +49,7 @@ const normalizeSort = (sort: string | null): SortType => {
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
   const { id } = params;
 
-  if (id && isNaN(parseInt(id))) {
+  if (id && Number.isNaN(parseInt(id, 10))) {
     const found = await db
       .selectFrom("Player")
       .select("playerid")
@@ -62,7 +62,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 
   if (!id) throw data({ message: "Invalid player ID" }, { status: 400 });
 
-  const playerid = parseInt(id);
+  const playerid = parseInt(id, 10);
 
   if (!playerid) throw data("A player id must be specified", { status: 400 });
   if (playerid >= 2 ** 31)
@@ -70,7 +70,10 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 
   const url = new URL(request.url);
   const sort = normalizeSort(url.searchParams.get("sort"));
-  const page = Math.max(1, parseInt(url.searchParams.get("page") ?? "1") || 1);
+  const page = Math.max(
+    1,
+    parseInt(url.searchParams.get("page") ?? "1", 10) || 1,
+  );
 
   let collectionsQuery = db
     .selectFrom("Collection")

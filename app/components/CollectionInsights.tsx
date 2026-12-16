@@ -9,11 +9,11 @@ type Props = {
 };
 
 export default function CollectionInsights({ groups }: Props) {
-  const keys = [...groups.keys()];
+  const [group, ...otherGroups] = groups.values();
 
-  if (keys.length > 1) return null;
+  if (otherGroups.length > 0) return null;
 
-  if (keys.length === 0)
+  if (!group)
     return (
       <Alert.Root status="warning">
         <Alert.Content alignItems="center">
@@ -28,8 +28,6 @@ export default function CollectionInsights({ groups }: Props) {
         </Alert.Content>
       </Alert.Root>
     );
-
-  const group = groups.get(keys[0])!;
 
   if (group.length === 1 && group[0].player.playerid === HOLDER_ID) {
     const holder = group[0].player;

@@ -1,6 +1,6 @@
 import { sql } from "kysely";
 
-import { Route } from "./+types/api.players";
+import type { Route } from "./+types/api.players";
 import { db } from "~/db.server";
 
 export async function loader({ request }: Route.LoaderArgs) {

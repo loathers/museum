@@ -3,7 +3,7 @@ import { sql } from "kysely";
 import { LuArrowLeft, LuArrowRight, LuHouse } from "react-icons/lu";
 import { Link as RRLink, data, redirect, useLoaderData } from "react-router";
 
-import { Route } from "./+types/api.item.$id";
+import type { Route } from "./+types/api.item.$id";
 import ItemDescription from "~/components/ItemDescription";
 import ItemPageRanking from "~/components/ItemPageRanking";
 import Layout from "~/components/Layout";
@@ -18,7 +18,7 @@ import {
 export const loader = async ({ params }: Route.LoaderArgs) => {
   const { id } = params;
 
-  if (id && isNaN(parseInt(id))) {
+  if (id && Number.isNaN(parseInt(id, 10))) {
     const found = await selectPublicItems()
       .select("Item.itemid")
       .where(sql`lower("Item"."name")`, "=", id.toLowerCase())
@@ -30,7 +30,7 @@ export const loader = async ({ params }: Route.LoaderArgs) => {
 
   if (!id) throw data({ message: "Invalid item ID" }, { status: 400 });
 
-  const itemId = parseInt(id);
+  const itemId = parseInt(id, 10);
 
   try {
     const [item, prev, next] = await Promise.all([

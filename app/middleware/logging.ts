@@ -1,4 +1,4 @@
-import { Route } from "../+types/root";
+import type { Route } from "../+types/root";
 import { requestIdContext } from "../context";
 
 export const loggingMiddleware: Route.MiddlewareFunction = async (

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { Link, useFetcher } from "react-router";
 
 import ItemName from "~/components/ItemName";
-import { type LoaderReturnType } from "~/routes/api.item.$id";
+import type { LoaderReturnType } from "~/routes/api.item.$id";
 import { itemToString } from "~/utils";
 
 type Props = { itemid: number };
@@ -23,15 +23,8 @@ export default function ShowItem({ itemid }: Props) {
 
   const item = fetcher.data;
 
-  const OptionalLink = ({ children }: React.PropsWithChildren<object>) =>
-    item.collections.length > 0 ? (
-      <Link to={`/item/${item.itemid}`}>{children}</Link>
-    ) : (
-      <>{children}</>
-    );
-
-  return (
-    <OptionalLink>
+  const contents = (
+    <>
       <Center>
         <img
           src={`https://s3.amazonaws.com/images.kingdomofloathing.com/itemimages/${item.picture}.gif`}
@@ -39,6 +32,10 @@ export default function ShowItem({ itemid }: Props) {
         />
       </Center>
       <ItemName item={item} />
-    </OptionalLink>
+    </>
   );
+
+  if (item.collections.length === 0) return contents;
+
+  return <Link to={`/item/${item.itemid}`}>{contents}</Link>;
 }
