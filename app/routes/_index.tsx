@@ -38,7 +38,7 @@ export const links: LinksFunction = () => [
 ];
 
 export const meta: MetaFunction = () => [
-  { title: "Museum :: Welcome to the musuem" },
+  { title: "Museum :: Welcome to the museum" },
 ];
 
 export default function Index() {
