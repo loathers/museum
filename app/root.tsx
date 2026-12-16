@@ -10,11 +10,14 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import ErrorPage from "./components/ErrorPage";
 import { getMaxAge } from "./db.server";
 import { loggingMiddleware } from "./middleware/logging";
 import { theme } from "./theme";
 
-export const meta: Route.MetaFunction = () => [{ title: "Museum" }];
+export const meta: Route.MetaFunction = ({ error }) => [
+  { title: error ? "Museum :: Error" : "Museum" },
+];
 
 export const links: Route.LinksFunction = () => [
   {
@@ -40,7 +43,7 @@ export const headers: Route.HeadersFunction = ({ loaderHeaders }) => {
   return loaderHeaders;
 };
 
-export function Document({ children }: React.PropsWithChildren) {
+export function Layout({ children }: React.PropsWithChildren) {
   return (
     <html suppressHydrationWarning lang="en">
       <head>
@@ -50,7 +53,11 @@ export function Document({ children }: React.PropsWithChildren) {
         <Links />
       </head>
       <body>
-        {children}
+        <ChakraProvider value={theme}>
+          <ThemeProvider attribute="class" disableTransitionOnChange>
+            {children}
+          </ThemeProvider>
+        </ChakraProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -59,13 +66,9 @@ export function Document({ children }: React.PropsWithChildren) {
 }
 
 export default function App() {
-  return (
-    <Document>
-      <ChakraProvider value={theme}>
-        <ThemeProvider attribute="class" disableTransitionOnChange>
-          <Outlet />
-        </ThemeProvider>
-      </ChakraProvider>
-    </Document>
-  );
+  return <Outlet />;
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  return <ErrorPage error={error} />;
 }

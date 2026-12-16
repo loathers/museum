@@ -51,7 +51,7 @@ describe("item page", () => {
       const nonexistent = await loadItem("nonexistent").catch((e) => e);
       const hidden = await loadItem(name).catch((e) => e);
 
-      expect(nonexistent.init.status).toBe(400);
+      expect(nonexistent.init.status).toBe(404);
       expect(hidden).toEqual(nonexistent);
     },
   );

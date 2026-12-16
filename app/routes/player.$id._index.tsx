@@ -58,16 +58,17 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
       .executeTakeFirst();
 
     if (found) throw redirect(`/player/${found.playerid}`);
-    throw data({ message: "Invalid player name" }, { status: 400 });
+    throw data({ message: "Player not found with that name" }, { status: 404 });
   }
 
   if (!id) throw data({ message: "Invalid player ID" }, { status: 400 });
 
   const playerid = parseInt(id, 10);
 
-  if (!playerid) throw data("A player id must be specified", { status: 400 });
+  if (!playerid)
+    throw data({ message: "A player id must be specified" }, { status: 400 });
   if (playerid >= 2 ** 31)
-    throw data("Player not found with that id", { status: 404 });
+    throw data({ message: "Player not found with that id" }, { status: 404 });
 
   const url = new URL(request.url);
   const sort = normalizeSort(url.searchParams.get("sort"));
@@ -138,7 +139,8 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
       .executeTakeFirst(),
   ]);
 
-  if (!player) throw data("Player not found with that id", { status: 404 });
+  if (!player)
+    throw data({ message: "Player not found with that id" }, { status: 404 });
 
   const collections = collectionsRaw.map((c) => ({
     quantity: c.quantity,

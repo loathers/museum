@@ -25,7 +25,7 @@ export const loader = async ({ params }: Route.LoaderArgs) => {
       .executeTakeFirst();
 
     if (found) throw redirect(`/item/${found.itemid}`);
-    throw data({ message: "Invalid item name" }, { status: 400 });
+    throw data({ message: "Item not found with that name" }, { status: 404 });
   }
 
   if (!id) throw data({ message: "Invalid item ID" }, { status: 400 });
