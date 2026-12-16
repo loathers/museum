@@ -1,7 +1,6 @@
 import { PassThrough } from "node:stream";
 import createEmotionCache from "@emotion/cache";
 import { CacheProvider as EmotionCacheProvider } from "@emotion/react";
-import createEmotionServer from "@emotion/server/create-instance";
 import { createReadableStreamFromReadable } from "@react-router/node";
 import { isbot } from "isbot";
 import { renderToPipeableStream } from "react-dom/server";
@@ -42,10 +41,6 @@ function handleBotRequest(
       {
         onAllReady() {
           const body = new PassThrough();
-          const emotionServer = createEmotionServer(emotionCache);
-
-          const bodyWithStyles = emotionServer.renderStylesToNodeStream();
-          body.pipe(bodyWithStyles);
 
           responseHeaders.set("Content-Type", "text/html");
 
@@ -90,10 +85,6 @@ function handleBrowserRequest(
       {
         onShellReady() {
           const body = new PassThrough();
-          const emotionServer = createEmotionServer(emotionCache);
-
-          const bodyWithStyles = emotionServer.renderStylesToNodeStream();
-          body.pipe(bodyWithStyles);
 
           responseHeaders.set("Content-Type", "text/html");
 
