@@ -13,6 +13,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const items = await selectPublicItems()
     .select(["Item.name", "Item.itemid", "Item.ambiguous"])
     .where(sql<boolean>`"Item"."name" ilike ${`%${q}%`}`)
+    .orderBy(sql`lower("Item"."name") = ${q.toLowerCase()}`, "desc")
     .orderBy("Item.name", "asc")
     .orderBy("Item.itemid", "asc")
     .limit(50)
