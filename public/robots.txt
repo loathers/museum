@@ -2,17 +2,11 @@ User-agent: *
 Disallow: /item
 Disallow: /player
 
-User-agent: GPTBot
-Allow: /
-
 User-agent: Google-Extended
 Disallow: /
 
 User-agent: Applebot-Extended
 Disallow: /
-
-User-agent: Applebot
-Allow: /
 
 User-agent: anthropic-ai
 Disallow: /
