@@ -30,6 +30,7 @@ import Layout from "~/components/Layout";
 import Pagination from "~/components/Pagination";
 import PlayerPageRanking from "~/components/PlayerPageRanking";
 import { db } from "~/db.server";
+import { isId } from "~/utils";
 
 type SortType = "rank" | "quantity" | "itemid" | "name";
 
@@ -49,7 +50,7 @@ const normalizeSort = (sort: string | null): SortType => {
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
   const { id } = params;
 
-  if (id && Number.isNaN(parseInt(id, 10))) {
+  if (id && !isId(id)) {
     const found = await db
       .selectFrom("Player")
       .select("playerid")

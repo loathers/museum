@@ -2,6 +2,8 @@ import { decodeHTML } from "entities";
 
 export const HOLDER_ID = 216194;
 
+export const isId = (value: string) => /^\d+$/.test(value);
+
 export const pluralise = (item: { plural?: string | null; name: string }) => {
   return item.plural || `${item.name}s`;
 };

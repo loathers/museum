@@ -7,7 +7,7 @@ import type { Route } from "./+types/item.$id";
 import ItemDescription from "~/components/ItemDescription";
 import ItemPageRanking from "~/components/ItemPageRanking";
 import Layout from "~/components/Layout";
-import { itemToString } from "~/utils";
+import { isId, itemToString } from "~/utils";
 import {
   HttpError,
   type SlimItem,
@@ -18,7 +18,7 @@ import {
 export const loader = async ({ params }: Route.LoaderArgs) => {
   const { id } = params;
 
-  if (id && Number.isNaN(parseInt(id, 10))) {
+  if (id && !isId(id)) {
     const found = await selectPublicItems()
       .select("Item.itemid")
       .where(sql`lower("Item"."name")`, "=", id.toLowerCase())
