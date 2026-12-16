@@ -17,7 +17,7 @@ export default function RandomCollection({ collections }: Props) {
   useEffect(
     () =>
       setCollection(
-        collections[Math.floor(Math.random() * collections.length)],
+        collections[Math.floor(Math.random() * collections.length)] ?? null,
       ),
     [collections],
   );

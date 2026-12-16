@@ -8,7 +8,7 @@ interface Props<T> {
   itemToString: (item: T | null) => string;
   label?: string;
   loading?: boolean;
-  onChange?: (item: T | null) => unknown;
+  onChange?: ((item: T | null) => unknown) | undefined;
   onInputChange?: (inputValue: string | undefined) => unknown;
   renderItem: (item: T) => React.ReactNode;
 }

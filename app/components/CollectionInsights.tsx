@@ -10,10 +10,11 @@ type Props = {
 
 export default function CollectionInsights({ groups }: Props) {
   const [group, ...otherGroups] = groups.values();
+  const first = group?.[0];
 
   if (otherGroups.length > 0) return null;
 
-  if (!group)
+  if (!group || !first)
     return (
       <Alert.Root status="warning">
         <Alert.Content alignItems="center">
@@ -29,8 +30,8 @@ export default function CollectionInsights({ groups }: Props) {
       </Alert.Root>
     );
 
-  if (group.length === 1 && group[0].player.playerid === HOLDER_ID) {
-    const holder = group[0].player;
+  if (group.length === 1 && first.player.playerid === HOLDER_ID) {
+    const holder = first.player;
     return (
       <Alert.Root status="warning">
         <Alert.Description textAlign="center">
@@ -54,7 +55,7 @@ export default function CollectionInsights({ groups }: Props) {
   }
 
   // If more than one person has this item but the top collections only have 1...
-  if (group.length > 1 && group[0].quantity === 1) {
+  if (group.length > 1 && first.quantity === 1) {
     return (
       <Alert.Root colorPalette="pink" flexDirection="column">
         <Alert.Content alignItems="center">

@@ -21,10 +21,10 @@ function groupToMap<K, V>(
   callbackFn: (element: V, index?: number, array?: V[]) => K,
 ) {
   const map = new Map<K, V[]>();
-  for (let i = 0; i < array.length; i++) {
-    const key = callbackFn(array[i], i, array);
+  for (const [i, element] of array.entries()) {
+    const key = callbackFn(element, i, array);
     const group = map.get(key) || [];
-    group.push(array[i]);
+    group.push(element);
     if (!map.has(key)) map.set(key, group);
   }
   return map;
@@ -34,7 +34,9 @@ export default function ItemPageRanking({ collections }: Props) {
   const grouped = groupToMap(collections, (c) => c.rank);
   const groups = [...grouped.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([, g]) => g);
+    .flatMap(([rank, members]) =>
+      members[0] ? [{ rank, quantity: members[0].quantity, members }] : [],
+    );
 
   return (
     <>
@@ -55,16 +57,16 @@ export default function ItemPageRanking({ collections }: Props) {
             </Table.Header>
 
             <Table.Body>
-              {groups.map((c, i, a) => (
+              {groups.map(({ rank, quantity, members }, i, a) => (
                 <Rank
-                  key={c[0].rank}
-                  rank={c[0].rank}
-                  difference={i > 0 ? a[i - 1][0].quantity - c[0].quantity : 0}
-                  quantity={c[0].quantity}
-                  joint={c.length > 1}
+                  key={rank}
+                  rank={rank}
+                  difference={(a[i - 1]?.quantity ?? quantity) - quantity}
+                  quantity={quantity}
+                  joint={members.length > 1}
                 >
                   {englishJoin(
-                    c.map(({ player }) => (
+                    members.map(({ player }) => (
                       <Link
                         key={player.playerid}
                         asChild

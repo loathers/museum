@@ -38,11 +38,13 @@ export async function loader({ params }: Route.LoaderArgs) {
       .execute(),
   ]);
 
-  if (rows.length === 0) return PLAYER_NOT_FOUND_ERROR.toRouteError();
+  const [first] = rows;
 
-  const { playerid, name } = rows[0];
+  if (!first) return PLAYER_NOT_FOUND_ERROR.toRouteError();
+
+  const { playerid, name } = first;
   const collections =
-    rows[0].itemid === null
+    first.itemid === null
       ? []
       : rows.map(({ quantity, rank, itemid }) => ({ quantity, rank, itemid }));
 
