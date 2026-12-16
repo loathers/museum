@@ -16,10 +16,10 @@ import {
   LuMedal,
 } from "react-icons/lu";
 import {
+  data,
   type LoaderFunctionArgs,
   type MetaFunction,
   Link as RRLink,
-  data,
   redirect,
   useLoaderData,
 } from "react-router";

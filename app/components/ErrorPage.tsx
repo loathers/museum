@@ -1,6 +1,6 @@
 import { Button, Heading, Stack, Text } from "@chakra-ui/react";
 import { LuHouse } from "react-icons/lu";
-import { Link as RRLink, isRouteErrorResponse } from "react-router";
+import { isRouteErrorResponse, Link as RRLink } from "react-router";
 
 import Layout from "~/components/Layout";
 

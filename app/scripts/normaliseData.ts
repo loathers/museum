@@ -1,5 +1,6 @@
-import { db } from "../db.server";
 import { sql } from "kysely";
+
+import { db } from "../db.server";
 
 export async function normaliseData() {
   const seen = await db

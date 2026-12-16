@@ -1,7 +1,7 @@
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import copyFrom from "pg-copy-streams";
 import { sql } from "kysely";
+import copyFrom from "pg-copy-streams";
 
 import { db, pool } from "../db.server";
 import { normaliseData } from "./normaliseData";
@@ -25,7 +25,10 @@ async function importPlayers() {
 
   // Keep header, filter out rows with a NULL name (second tab-separated field)
   const [header, ...rows] = lines;
-  const text = [header, ...rows.filter((row) => row.split("\t")[1] !== "NULL")].join("\n");
+  const text = [
+    header,
+    ...rows.filter((row) => row.split("\t")[1] !== "NULL"),
+  ].join("\n");
 
   const client = await pool.connect();
   try {
@@ -47,7 +50,11 @@ async function importPlayers() {
         .selectFrom("PlayerNew")
         .leftJoin("Player", "Player.playerid", "PlayerNew.playerid")
         .select(["PlayerNew.playerid", "Player.name as oldname"])
-        .where(sql`lower("PlayerNew"."name")`, "!=", sql`lower("Player"."name")`),
+        .where(
+          sql`lower("PlayerNew"."name")`,
+          "!=",
+          sql`lower("Player"."name")`,
+        ),
     )
     .onConflict((oc) => oc.doNothing())
     .executeTakeFirst();
@@ -58,7 +65,9 @@ async function importPlayers() {
   await db
     .insertInto("Player")
     .expression(
-      db.selectFrom("PlayerNew").select(["playerid", "name", "clan", "description"]),
+      db
+        .selectFrom("PlayerNew")
+        .select(["playerid", "name", "clan", "description"]),
     )
     .execute();
   await sql`ALTER TABLE "Player" ENABLE TRIGGER ALL`.execute(db);
@@ -113,18 +122,44 @@ async function importItems() {
   await db
     .insertInto("Item")
     .expression(
-      db.selectFrom("ItemStaging").select([
-        "itemid", "name", "picture", "descid", "description", "type", "itemclass",
-        "candiscard", "cantransfer", "quest", "gift", "smith", "cook", "cocktail",
-        "jewelry", "hands", "multiuse", "sellvalue", "power", "quest2", "mrstore",
-        "plural", "ambiguous", "missing",
-      ]),
+      db
+        .selectFrom("ItemStaging")
+        .select([
+          "itemid",
+          "name",
+          "picture",
+          "descid",
+          "description",
+          "type",
+          "itemclass",
+          "candiscard",
+          "cantransfer",
+          "quest",
+          "gift",
+          "smith",
+          "cook",
+          "cocktail",
+          "jewelry",
+          "hands",
+          "multiuse",
+          "sellvalue",
+          "power",
+          "quest2",
+          "mrstore",
+          "plural",
+          "ambiguous",
+          "missing",
+        ]),
     )
     .execute();
 
   await sql`CREATE INDEX "Item_missing_idx" ON "Item" ("missing")`.execute(db);
-  await sql`CREATE INDEX "Item_name_lower_idx" ON "Item" (lower("name"))`.execute(db);
-  await sql`CREATE INDEX "Item_name_trgm_idx" ON "Item" USING GIN ("name" gin_trgm_ops)`.execute(db);
+  await sql`CREATE INDEX "Item_name_lower_idx" ON "Item" (lower("name"))`.execute(
+    db,
+  );
+  await sql`CREATE INDEX "Item_name_trgm_idx" ON "Item" USING GIN ("name" gin_trgm_ops)`.execute(
+    db,
+  );
 
   const items = await db
     .selectFrom("Item")
@@ -193,7 +228,9 @@ async function importCollections() {
           "UnrankedCollection.itemid",
           sql.lit("Unknown").as("name"),
           sql
-            .lit("Museum heard that this item exists but doesn't know anything about it!")
+            .lit(
+              "Museum heard that this item exists but doesn't know anything about it!",
+            )
             .as("description"),
           sql.lit(true).as("missing"),
         ])
@@ -214,7 +251,9 @@ async function importCollections() {
     `Created ${unknownItems?.numInsertedOrUpdatedRows ?? 0} filler items because they appear in collections`,
   );
 
-  await sql`ALTER TABLE "Collection" DROP CONSTRAINT IF EXISTS "Collection_pkey"`.execute(db);
+  await sql`ALTER TABLE "Collection" DROP CONSTRAINT IF EXISTS "Collection_pkey"`.execute(
+    db,
+  );
   await sql`DROP INDEX IF EXISTS "Collection_itemid_idx"`.execute(db);
   await sql`DROP INDEX IF EXISTS "Collection_itemid_rank_idx"`.execute(db);
   await sql`DROP INDEX IF EXISTS "Collection_playerid_idx"`.execute(db);
@@ -226,14 +265,18 @@ async function importCollections() {
   await db
     .insertInto("Collection")
     .expression(
-      db.selectFrom("UnrankedCollection").select([
-        "id",
-        "playerid",
-        "itemid",
-        "quantity",
-        sql<number>`RANK() OVER (PARTITION BY "itemid" ORDER BY "quantity" DESC)`.as("rank"),
-        "lastupdated",
-      ]),
+      db
+        .selectFrom("UnrankedCollection")
+        .select([
+          "id",
+          "playerid",
+          "itemid",
+          "quantity",
+          sql<number>`RANK() OVER (PARTITION BY "itemid" ORDER BY "quantity" DESC)`.as(
+            "rank",
+          ),
+          "lastupdated",
+        ]),
     )
     .execute();
   await sql`ALTER TABLE "Collection" ENABLE TRIGGER ALL`.execute(db);
@@ -241,10 +284,18 @@ async function importCollections() {
 
   await sql`ALTER TABLE "Collection" ADD PRIMARY KEY ("id")`.execute(db);
   console.timeLog("etl", "Recreated Collection primary key");
-  await sql`CREATE INDEX "Collection_itemid_idx" ON "Collection" ("itemid")`.execute(db);
-  await sql`CREATE INDEX "Collection_itemid_rank_idx" ON "Collection" ("itemid", "rank")`.execute(db);
-  await sql`CREATE INDEX "Collection_playerid_idx" ON "Collection" ("playerid")`.execute(db);
-  await sql`CREATE INDEX "Collection_rank_idx" ON "Collection" ("rank")`.execute(db);
+  await sql`CREATE INDEX "Collection_itemid_idx" ON "Collection" ("itemid")`.execute(
+    db,
+  );
+  await sql`CREATE INDEX "Collection_itemid_rank_idx" ON "Collection" ("itemid", "rank")`.execute(
+    db,
+  );
+  await sql`CREATE INDEX "Collection_playerid_idx" ON "Collection" ("playerid")`.execute(
+    db,
+  );
+  await sql`CREATE INDEX "Collection_rank_idx" ON "Collection" ("rank")`.execute(
+    db,
+  );
 
   await sql`TRUNCATE "UnrankedCollection"`.execute(db);
 
@@ -310,7 +361,9 @@ async function nextUpdateIn(seconds: number) {
   await db
     .insertInto("Setting")
     .values({ key: "nextUpdate", value: String(timestamp) })
-    .onConflict((oc) => oc.column("key").doUpdateSet({ value: String(timestamp) }))
+    .onConflict((oc) =>
+      oc.column("key").doUpdateSet({ value: String(timestamp) }),
+    )
     .execute();
 }
 

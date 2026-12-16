@@ -28,14 +28,11 @@ function makeNullItem(id: number) {
     name: "Unknown item",
     picture: "nopic",
     description: "Unknown",
-    ambiguous: true
+    ambiguous: true,
   };
 }
 
-export const ITEM_NOT_FOUND_ERROR = new HttpError(
-  404,
-  "Item data not found",
-);
+export const ITEM_NOT_FOUND_ERROR = new HttpError(404, "Item data not found");
 
 const HTTP_ERROR_TYPES: { [key: number]: string } = {
   404: "Not Found",

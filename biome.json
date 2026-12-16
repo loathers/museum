@@ -6,10 +6,23 @@
     "useIgnoreFile": true
   },
   "formatter": {
-    "enabled": false
+    "indentStyle": "space"
   },
   "assist": {
-    "enabled": false
+    "actions": {
+      "source": {
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "groups": [
+              [":NODE:", ":PACKAGE:"],
+              ":BLANK_LINE:",
+              [":ALIAS:", ":PATH:"]
+            ]
+          }
+        }
+      }
+    }
   },
   "linter": {
     "rules": {

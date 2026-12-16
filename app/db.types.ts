@@ -1,4 +1,4 @@
-import type { ColumnType, Generated, Selectable, Insertable } from "kysely";
+import type { ColumnType, Generated, Insertable, Selectable } from "kysely";
 
 // Setting table
 export interface SettingTable {

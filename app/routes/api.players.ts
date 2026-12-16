@@ -1,7 +1,7 @@
 import { sql } from "kysely";
 
-import type { Route } from "./+types/api.players";
 import { db } from "~/db.server";
+import type { Route } from "./+types/api.players";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);

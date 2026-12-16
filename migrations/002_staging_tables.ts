@@ -1,4 +1,4 @@
-import { sql, type Kysely } from "kysely";
+import { type Kysely, sql } from "kysely";
 
 import type { Database } from "../app/db.types";
 
@@ -36,7 +36,9 @@ export async function up(db: Kysely<Database>): Promise<void> {
     .addColumn("type", "text")
     .addColumn("itemclass", "text")
     .addColumn("candiscard", "boolean", (col) => col.notNull().defaultTo(false))
-    .addColumn("cantransfer", "boolean", (col) => col.notNull().defaultTo(false))
+    .addColumn("cantransfer", "boolean", (col) =>
+      col.notNull().defaultTo(false),
+    )
     .addColumn("quest", "boolean", (col) => col.notNull().defaultTo(false))
     .addColumn("gift", "boolean", (col) => col.notNull().defaultTo(false))
     .addColumn("smith", "boolean", (col) => col.notNull().defaultTo(false))

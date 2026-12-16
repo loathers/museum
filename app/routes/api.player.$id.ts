@@ -1,7 +1,7 @@
-import type { Route } from "./+types/api.player.$id";
 import { db } from "~/db.server";
 import { isId } from "~/utils";
 import { HttpError } from "~/utils.server";
+import type { Route } from "./+types/api.player.$id";
 
 const PLAYER_NOT_FOUND_ERROR = new HttpError(
   404,

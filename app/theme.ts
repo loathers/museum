@@ -1,9 +1,9 @@
 import {
-  type SystemStyleObject,
   createSystem,
   defaultConfig,
   defineRecipe,
   defineSemanticTokens,
+  type SystemStyleObject,
 } from "@chakra-ui/react";
 
 const linkRecipe = defineRecipe<{

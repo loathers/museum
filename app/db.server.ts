@@ -13,7 +13,7 @@ declare global {
   var kyselyInstance: Kysely<Database>;
 }
 export const db = global.kyselyInstance || new Kysely<Database>({ dialect });
-if (process.env.NODE_ENV !== 'production') {
+if (process.env.NODE_ENV !== "production") {
   global.kyselyInstance = db;
 }
 

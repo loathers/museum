@@ -1,5 +1,5 @@
-import type { Route } from "./+types/api.item.$id";
 import { HttpError, loadCollections } from "~/utils.server";
+import type { Route } from "./+types/api.item.$id";
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loadCollections>>;
 
