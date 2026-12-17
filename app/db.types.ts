@@ -8,12 +8,10 @@ interface SettingTable {
 
 // Collection table
 interface CollectionTable {
-  id: Generated<number>;
   playerid: number;
   itemid: number;
   quantity: number;
   rank: number;
-  lastupdated: ColumnType<Date, Date | undefined, Date>;
 }
 
 // Item table
@@ -70,11 +68,9 @@ interface DailyCollectionTable {
 
 // UnrankedCollection table
 interface UnrankedCollectionTable {
-  id: Generated<number>;
   playerid: number;
   itemid: number;
   quantity: number;
-  lastupdated: ColumnType<Date, Date | undefined, Date>;
 }
 
 // ItemSeen table
@@ -87,6 +83,7 @@ interface ItemSeenTable {
 export interface Database {
   Setting: SettingTable;
   Collection: CollectionTable;
+  CollectionNew: CollectionTable;
   Item: ItemTable;
   ItemStaging: ItemTable;
   Player: PlayerTable;

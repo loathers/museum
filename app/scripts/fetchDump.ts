@@ -21,11 +21,7 @@ export async function fetchDump(name: Dump) {
 }
 
 export async function fetchDumpText(name: Dump) {
-  const dump = (await text(await fetchDump(name)))
+  return (await text(await fetchDump(name)))
     .replace(/\n\\n/g, "\n")
     .replace(/\r/g, "");
-
-  if (!dump.trim().includes("\n")) throw new Error(`${name}.txt has no rows`);
-
-  return dump;
 }

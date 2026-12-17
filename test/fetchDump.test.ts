@@ -20,14 +20,3 @@ test("rejects an error response", async () => {
     "Fetching items.txt failed with 503",
   );
 });
-
-test.each(["", "itemid\tname\n", "Down for maintenance"])(
-  "rejects a dump with no rows: %j",
-  async (body) => {
-    respondWith(body);
-
-    await expect(fetchDumpText("items")).rejects.toThrow(
-      "items.txt has no rows",
-    );
-  },
-);
